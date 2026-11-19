@@ -1,0 +1,34 @@
+
+[language-server.astro-ls]
+command = "astro-ls"
+args = ["--stdio"]
+
+[language-server.intelephense]
+command = "intelephense"
+args = ["--stdio"]
+
+[[language]]
+name = "astro"
+language-servers = ["astro-ls"]
+
+[[language]]
+name = "php"
+language-servers = ["intelephense"]
+
+[language-server.vscode-css-language-server]
+command = "vscode-css-language-server"
+args = ["--stdio"]
+
+[[language]]
+name = "less"
+scope = "source.less"
+file-types = ["less"]
+injection-regex = "less"
+language-servers = ["vscode-css-language-server"]
+comment-token = "//"
+block-comment-tokens = { start = "/*", end = "*/" }
+indent = { tab-width = 2, unit = "  " }
+
+[[grammar]]
+name = "less"
+source = { git = "https://github.com/jimliang/tree-sitter-less", rev = "e5ae6245f841b5778c79ac93b28fa4f56b679c5d" }
