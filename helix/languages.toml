@@ -1,3 +1,4 @@
+use-grammars = { only = ["less"] }
 
 [language-server.astro-ls]
 command = "astro-ls"

@@ -1,0 +1,10 @@
+# Configuration reference: https://ghostty.org/docs/config
+theme = Ayu Mirage
+font-family = JetBrains Mono
+font-style = Regular
+font-size = 16
+window-padding-x = 6
+window-padding-y = 6
+
+macos-titlebar-style = tabs
+macos-icon = glass
