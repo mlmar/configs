@@ -2,82 +2,36 @@
 
 Personal configuration for Ghostty, Helix, and tmux.
 
-## Prepare the destination
+## Install with Stow
 
-Set the checkout path and use the app configuration directories under `XDG_CONFIG_HOME` or `~/.config`.
-
-```sh
-config_repo="$HOME/projects/configs"
-config_root="${XDG_CONFIG_HOME:-$HOME/.config}"
-```
-
-Run the backup block before installing or switching methods. It prints the backup directory so you can restore individual files later. Ghostty can load a legacy `config` file and the macOS Application Support files after the new XDG file. tmux can also load `~/.tmux.conf`. The block backs up those files if they exist. [Ghostty config locations](https://ghostty.org/docs/config#file-location) · [tmux manual](https://github.com/tmux/tmux/blob/master/tmux.1)
+Install GNU Stow (`brew install stow` on macOS). Run these commands from the checkout root. If you already have configs for these apps, see [Migrate an existing setup](#migrate-an-existing-setup) first. Review the preview before installing.
 
 ```sh
-(
-  set -eu
-  set -- ghostty/config.ghostty helix/config.toml helix/languages.toml tmux/tmux.conf
-  for file in "$@"; do
-    if [ ! -f "$config_repo/$file" ]; then
-      printf 'Missing config in checkout: %s\n' "$config_repo/$file" >&2
-      exit 1
-    fi
-  done
-
-  mkdir -p "$config_root/ghostty" "$config_root/helix" "$config_root/tmux"
-  backup_dir="$(mktemp -d "$config_root/configs-backup.XXXXXX")"
-  printf 'Backups: %s\n' "$backup_dir"
-
-  backup_config() {
-    config_file="$1"
-    backup_file="$backup_dir/$2"
-    if [ -f "$config_file" ] || [ -L "$config_file" ]; then
-      mkdir -p "$(dirname "$backup_file")"
-      mv "$config_file" "$backup_file"
-    elif [ -e "$config_file" ]; then
-      printf 'Expected a file: %s\n' "$config_file" >&2
-      return 1
-    fi
-  }
-
-  for file in "$@" ghostty/config; do
-    backup_config "$config_root/$file" "$file"
-  done
-  backup_config "$HOME/.tmux.conf" "home/.tmux.conf"
-
-  if [ "$(uname -s)" = Darwin ]; then
-    macos_ghostty="$HOME/Library/Application Support/com.mitchellh.ghostty"
-    backup_config "$macos_ghostty/config.ghostty" "macos/ghostty/config.ghostty"
-    backup_config "$macos_ghostty/config" "macos/ghostty/config"
-  fi
-)
+mkdir -p ~/.config
+stow -nv xdg
+stow xdg
 ```
 
-## Copy the files
+To remove the links, run `stow -D xdg`. If you use a custom `XDG_CONFIG_HOME`, create it in place of `~/.config` and add `-t "$XDG_CONFIG_HOME"` to each Stow command, for example `stow -t "$XDG_CONFIG_HOME" xdg`.
 
-Copies work independently of the checkout. Rerun the backup and copy commands to pick up repo updates.
+Keep the checkout in place while using the links. To move the checkout, remove the links first and reinstall them from the new location.
 
-```sh
-cp -i "$config_repo/ghostty/config.ghostty" "$config_root/ghostty/config.ghostty"
-cp -i "$config_repo/helix/config.toml" "$config_root/helix/config.toml"
-cp -i "$config_repo/helix/languages.toml" "$config_root/helix/languages.toml"
-cp -i "$config_repo/tmux/tmux.conf" "$config_root/tmux/tmux.conf"
-```
+## Migrate an existing setup
 
-## Symlink the files
+Move any existing files or symlinks at these paths under `~/.config` or your custom `XDG_CONFIG_HOME` into a backup directory. Preserve their subpaths so you can restore them later. Links created by the previous README may already be dangling after the repo layout changes.
 
-Edits and repo updates are visible through the links. Keep the checkout at the same path or recreate the links after moving it.
+- `ghostty/config.ghostty`
+- `helix/config.toml`
+- `helix/languages.toml`
+- `tmux/tmux.conf`
 
-```sh
-ln -s "$config_repo/ghostty/config.ghostty" "$config_root/ghostty/config.ghostty"
-ln -s "$config_repo/helix/config.toml" "$config_root/helix/config.toml"
-ln -s "$config_repo/helix/languages.toml" "$config_root/helix/languages.toml"
-ln -s "$config_repo/tmux/tmux.conf" "$config_root/tmux/tmux.conf"
-```
+For the repo settings to take effect on their own, also back up `ghostty/config` under the config root and `~/.tmux.conf` if present. On macOS, check for both `config.ghostty` and `config` under `~/Library/Application Support/com.mitchellh.ghostty/`. Ghostty loads those files after the XDG config. [Ghostty config locations](https://ghostty.org/docs/config#file-location) · [tmux manual](https://github.com/tmux/tmux/blob/master/tmux.1)
+
+Run the Stow preview again after backing up conflicts. To roll back, remove the Stow links, return to the old checkout layout if the backed-up links point into it, and move the backups to their original locations.
 
 ## Set up LESS highlighting in Helix
 
-After either installation method, leave the full `languages.toml` in place. The top-level `use-grammars = { only = ["less"] }` limits fetching and building to the pinned LESS grammar. [Helix grammar selection](https://docs.helix-editor.com/languages.html#choosing-grammars)
+Stow links the full `languages.toml` into the Helix config directory. Its top-level `use-grammars = { only = ["less"] }` limits fetching and building to the pinned LESS grammar. [Helix grammar selection](https://docs.helix-editor.com/languages.html#choosing-grammars)
 
 ```sh
 runtime="${XDG_CONFIG_HOME:-$HOME/.config}/helix/runtime"
