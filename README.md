@@ -24,10 +24,43 @@ Move any existing files or symlinks at these paths under `~/.config` or your cus
 - `helix/config.toml`
 - `helix/languages.toml`
 - `tmux/tmux.conf`
+- `tmux/workspace`
 
 For the repo settings to take effect on their own, also back up `ghostty/config` under the config root and `~/.tmux.conf` if present. On macOS, check for both `config.ghostty` and `config` under `~/Library/Application Support/com.mitchellh.ghostty/`. Ghostty loads those files after the XDG config. [Ghostty config locations](https://ghostty.org/docs/config#file-location) · [tmux manual](https://github.com/tmux/tmux/blob/master/tmux.1)
 
 Run the Stow preview again after backing up conflicts. To roll back, remove the Stow links, return to the old checkout layout if the backed-up links point into it, and move the backups to their original locations.
+
+## Using tmux
+
+Run `tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"` once in an existing session to load the new shortcuts. After that, press Ctrl+B followed by lowercase `r` to reload.
+
+| Keys | Action |
+| --- | --- |
+| Option+Shift+Arrows | Move between panes while preserving zoom |
+| Ctrl+Shift+Arrows | Switch sessions |
+| Option+Shift+F | Toggle zoom |
+| Option+Shift+Space or Option+Shift+P | Return to the previous pane while preserving zoom |
+| Ctrl+Option+Arrows | Resize by five columns or two rows |
+| Ctrl+B then `"`, `%`, or `c` | Split top/bottom, split left/right, or open a window in the active directory |
+
+Use Option+Shift+P if the terminal cannot distinguish shifted Space. The bottom bar shows the current command, a yellow `[ZOOM]` when zoomed, and `!` for sessions requesting attention. Newly created panes retain up to 100,000 lines of history.
+
+## Workspace presets
+
+After running `stow xdg`, add this alias to your shell configuration or run it in the current shell.
+
+```sh
+alias workspace='"${XDG_CONFIG_HOME:-$HOME/.config}/tmux/workspace"'
+```
+
+From the project directory, run one of the following commands with your chosen session name.
+
+```sh
+workspace dev people-protect
+workspace edit configs
+```
+
+Both presets focus Codex on the left and open Helix above a shell on the right. The dev preset adds a small shell above Helix for starting services manually. New sessions require `tmux`, `codex`, and `hx` on PATH. An existing session with the same name opens unchanged, even if you specify a different preset or directory.
 
 ## Set up LESS highlighting in Helix
 

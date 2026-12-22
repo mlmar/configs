@@ -1,0 +1,57 @@
+#!/bin/sh
+set -eu
+
+usage() {
+    echo "Usage: workspace dev|edit SESSION (letters, digits, _ or -)" >&2
+    exit 2
+}
+
+[ "$#" -eq 2 ] || usage
+preset=$1
+name=$2
+case "$preset" in
+    dev) shell_height=20% ;;
+    edit) shell_height=35% ;;
+    *) usage ;;
+esac
+case "$name" in
+    ''|-*|*[!a-zA-Z0-9_-]*) usage ;;
+esac
+
+require_command() {
+    command -v "$1" >/dev/null || {
+        echo "workspace requires $1" >&2
+        exit 1
+    }
+}
+
+require_command tmux
+if ! tmux has-session -t "=$name" 2>/dev/null; then
+    require_command codex
+    require_command hx
+
+    # Build the layout before launching either interactive program.
+    created=$(tmux new-session -dP -F '#{session_id}:#{pane_id}' -s "$name" -c "$PWD")
+    session_id=${created%:*}
+    left=${created#*:}
+
+    # Only discard our own unfinished layout, even if a session is renamed.
+    trap 'tmux kill-session -t "$session_id" || :' EXIT
+    trap 'exit 1' HUP INT TERM
+    right=$(tmux split-window -dhP -F '#{pane_id}' -t "$left" -c "$PWD")
+    tmux split-window -dv -l "$shell_height" -t "$right" -c "$PWD"
+    if [ "$preset" = dev ]; then
+        # 19% of the remaining 80% gives the service shell about 15%.
+        tmux split-window -dbv -l 19% -t "$right" -c "$PWD"
+    fi
+
+    tmux send-keys -t "$right" hx Enter
+    tmux send-keys -t "$left" codex Enter
+    tmux select-pane -t "$left"
+    trap - EXIT HUP INT TERM
+fi
+
+if [ -n "${TMUX:-}" ]; then
+    exec tmux switch-client -t "=$name"
+fi
+exec tmux attach-session -t "=$name"

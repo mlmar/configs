@@ -40,7 +40,7 @@ render = true
 character = "┊"
 
 [editor.statusline]
-left = ["mode", "spinner", "file-name", "file-modification-indicator"]
+left = ["mode", "spinner", "version-control", "file-name", "file-modification-indicator"]
 right = ["diagnostics", "selections", "position", "file-type"]
 
 [editor.search]
