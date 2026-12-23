@@ -58,6 +58,22 @@ Run `tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"` once i
 
 Use Option+Shift+P if the terminal cannot distinguish shifted Space. The bottom bar shows the current command, a yellow `[ZOOM]` when zoomed, and `!` for sessions requesting attention. Newly created panes retain up to 100,000 lines of history.
 
+### Save and restore panes
+
+Install Resurrect and Continuum once per machine, then reload the tmux config.
+
+```sh
+plugins="$HOME/.local/share/tmux/plugins"
+mkdir -p "$plugins"
+mkdir -p -m 700 "${XDG_DATA_HOME:-$HOME/.local/share}/tmux/resurrect"
+git clone https://github.com/tmux-plugins/tmux-resurrect.git "$plugins/tmux-resurrect"
+git clone https://github.com/tmux-plugins/tmux-continuum.git "$plugins/tmux-continuum"
+```
+
+Continuum saves every five minutes while a client is attached. Before shutting down, press Ctrl+B then Ctrl+S to save recent changes. After reboot, run `tmux` to restore the latest snapshot automatically. Press Ctrl+B then Ctrl+R to restore manually.
+
+Resurrect saves sessions, window layouts, pane directories, and command lines. Keep snapshots private. Save your work separately because unsaved edits and running processes do not survive a reboot.
+
 ## Workspace presets
 
 After running `stow xdg`, add this alias to your shell configuration or run it in the current shell.
