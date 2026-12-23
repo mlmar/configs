@@ -1,6 +1,6 @@
 # configs
 
-Personal configuration for Ghostty, Helix, and tmux.
+Personal configuration for Ghostty, Helix, and tmux, plus an optional Zsh prompt.
 
 ## Install with Stow
 
@@ -25,10 +25,23 @@ Move any existing files or symlinks at these paths under `~/.config` or your cus
 - `helix/languages.toml`
 - `tmux/tmux.conf`
 - `tmux/workspace`
+- `zsh/prompt.zsh`
 
 For the repo settings to take effect on their own, also back up `ghostty/config` under the config root and `~/.tmux.conf` if present. On macOS, check for both `config.ghostty` and `config` under `~/Library/Application Support/com.mitchellh.ghostty/`. Ghostty loads those files after the XDG config. [Ghostty config locations](https://ghostty.org/docs/config#file-location) · [tmux manual](https://github.com/tmux/tmux/blob/master/tmux.1)
 
 Run the Stow preview again after backing up conflicts. To roll back, remove the Stow links, return to the old checkout layout if the backed-up links point into it, and move the backups to their original locations.
+
+## Optional Zsh prompt
+
+`stow xdg` links the prompt file without enabling it. Skip this section on machines where Oh My Zsh or another tool already manages your prompt.
+
+To show the current Git branch next to the directory name, add this line to `~/.zshrc` and open a new terminal session.
+
+```zsh
+source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/prompt.zsh"
+```
+
+To disable the prompt, remove that line and restart Zsh. Remove it before unstowing the file to avoid a startup error.
 
 ## Using tmux
 
